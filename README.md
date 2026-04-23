@@ -2,6 +2,7 @@
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/mawkunnmyat/PDF-Compressor/actions/workflows/ci.yml/badge.svg)](https://github.com/mawkunnmyat/PDF-Compressor/actions/workflows/ci.yml)
 
 A lightweight, professional Python tool for compressing and flattening PDF files. Uses snapshot-based conversion to merge layers and significantly reduce file size while preserving readability and layout.
 
@@ -48,6 +49,68 @@ source myenv/bin/activate   # On Windows: myenv\Scripts\activate
 # Install dependencies
 pip install -r requirements.txt
 ```
+
+---
+
+## Web API (FastAPI)
+
+The project now includes a public-facing FastAPI service in `main.py`.
+
+### Run Locally
+
+```bash
+# Create virtual environment (recommended)
+python3 -m venv .venv
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
+
+# Install dependencies
+python -m pip install -r requirements.txt
+
+# Start API
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+### API Endpoints
+
+- `GET /health` — health check
+- `POST /compress-pdf/` — upload a PDF and receive a compressed PDF
+
+Swagger UI is available at: `http://127.0.0.1:8000/docs`
+
+### cURL Example
+
+```bash
+curl -X POST "http://127.0.0.1:8000/compress-pdf/" \
+  -F "file=@input.pdf;type=application/pdf" \
+  --output compressed_output.pdf
+```
+
+### Validation and Safety
+
+- Accepts only `application/pdf`
+- Maximum upload size: `20MB`
+- Uses temporary files for input/output to avoid collision under concurrent uploads
+- Cleans up temporary files with `BackgroundTasks` after response is sent
+
+---
+
+## Docker
+
+### Build Image
+
+```bash
+docker build -t pdf-compressor-api .
+```
+
+### Run Container
+
+```bash
+docker run --rm -p 8000:8000 pdf-compressor-api
+```
+
+Then open:
+- `http://127.0.0.1:8000/docs`
+- `http://127.0.0.1:8000/health`
 
 ---
 
@@ -127,6 +190,8 @@ Reduction: 75.00%
 ```
 PDF-Compressor/
 ├── flatten_pdf.py      # Core compression logic
+├── main.py             # FastAPI application
+├── Dockerfile          # Containerized API runtime
 ├── requirements.txt    # Python dependencies
 ├── README.md           # This file
 └── .gitignore
